@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- BUSINESS TIER: validation, banking rules, authentication and XML serialisation. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>DBSCU.Business</RootNamespace>
+    <AssemblyName>DBSCU.Business</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DBSCU.Models\DBSCU.Models.csproj" />
+    <ProjectReference Include="..\DBSCU.DataAccess\DBSCU.DataAccess.csproj" />
+  </ItemGroup>
+
+</Project>

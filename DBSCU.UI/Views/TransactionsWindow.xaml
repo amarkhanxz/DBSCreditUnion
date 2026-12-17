@@ -1,0 +1,49 @@
+<Window x:Class="DBSCU.UI.Views.TransactionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Transactions" Height="520" Width="1120" MinHeight="300" MinWidth="700"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BackgroundBrush}" Loaded="Window_Loaded">
+
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock x:Name="HeaderText" Text="Transactions" Style="{StaticResource TitleText}" />
+            <TextBlock x:Name="SummaryText" Style="{StaticResource SubtitleText}" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Close" IsCancel="True" IsDefault="True" />
+        </StackPanel>
+
+        <!-- REQ 10: the audit of all funds entering and leaving the account. -->
+        <DataGrid x:Name="TransactionsGrid">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date / Time" Binding="{Binding TransactionDate, StringFormat=dd/MM/yyyy HH:mm:ss}" Width="140" ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Type" Binding="{Binding TransactionType}" Width="115" ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Transfer Ref." Binding="{Binding TransferReference}" Width="100" ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Other Sort Code" Binding="{Binding CounterpartySortCode}" Width="105" ElementStyle="{StaticResource CellText}" />
+                <DataGridTextColumn Header="Other Account" Binding="{Binding CounterpartyAccountNumber}" Width="100" ElementStyle="{StaticResource CellText}" />
+                <DataGridTemplateColumn Header="Amount" Width="105">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding SignedAmount, StringFormat=C}" HorizontalAlignment="Right" Padding="0,0,8,0" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCredit}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource CreditBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Balance After" Binding="{Binding BalanceAfter, StringFormat=C}" Width="110" ElementStyle="{StaticResource RightAligned}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

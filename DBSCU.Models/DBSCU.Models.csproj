@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared entity classes used by every tier (Presentation, Business and Data). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>DBSCU.Models</RootNamespace>
+    <AssemblyName>DBSCU.Models</AssemblyName>
+  </PropertyGroup>
+
+</Project>

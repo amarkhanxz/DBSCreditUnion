@@ -1,0 +1,104 @@
+<Window x:Class="DBSCU.UI.Views.TransferWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Transfer Funds" Width="520" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BackgroundBrush}" Loaded="Window_Loaded">
+
+    <StackPanel Margin="18">
+        <TextBlock Text="Transfer Funds" Style="{StaticResource TitleText}" />
+        <TextBlock Style="{StaticResource SubtitleText}" Margin="0,2,0,12" TextWrapping="Wrap"
+                   Text="Funds are debited from the source account. Internal DBS Credit Union accounts are credited immediately." />
+
+        <GroupBox Header="From (source account)">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Margin" Value="0,2,12,2" />
+                    </Style>
+                </Grid.Resources>
+                <TextBlock Text="Account:" Foreground="{StaticResource MutedTextBrush}" />
+                <TextBlock x:Name="SourceText" Grid.Column="1" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Grid.Row="1" Text="Balance / overdraft:" Foreground="{StaticResource MutedTextBrush}" />
+                <TextBlock x:Name="SourceBalanceText" Grid.Row="1" Grid.Column="1" />
+                <TextBlock Grid.Row="2" Text="Transfer limit:" Foreground="{StaticResource MutedTextBrush}" />
+                <TextBlock x:Name="SourceLimitText" Grid.Row="2" Grid.Column="1" FontWeight="SemiBold" />
+            </Grid>
+        </GroupBox>
+
+        <GroupBox x:Name="DestinationGroup" Header="To (destination account)">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="InternalRadio" Content="DBS Credit Union account" GroupName="Destination"
+                                 IsChecked="True" Checked="Destination_Checked" />
+                    <RadioButton x:Name="ExternalRadio" Content="Another bank (e.g. AIB)" GroupName="Destination"
+                                 Checked="Destination_Checked" />
+                </StackPanel>
+                <TextBlock x:Name="SavingsNote" Visibility="Collapsed" Style="{StaticResource SubtitleText}" Margin="0,0,0,8" TextWrapping="Wrap"
+                           Text="Savings accounts can only transfer to other DBS Credit Union accounts." />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="1.4*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Label Content="Destination _Sort Code *" Target="{Binding ElementName=SortCodeBox}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="SortCodeBox" MaxLength="8" ToolTip="6 digits, e.g. 931234 or 93-12-34" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Label Content="Destination Account _Number *" Target="{Binding ElementName=AccountNumberBox}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="AccountNumberBox" MaxLength="8" LostFocus="AccountNumberBox_LostFocus"
+                                 ToolTip="8 digit account number" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock x:Name="DestinationNameText" Style="{StaticResource SubtitleText}" Margin="0,-4,0,6" />
+            </StackPanel>
+        </GroupBox>
+
+        <Label Content="Transfer _Amount (€) *" Target="{Binding ElementName=AmountBox}" Style="{StaticResource FieldLabel}" />
+        <TextBox x:Name="AmountBox" FontSize="16" />
+
+        <Label Content="_Description (optional)" Target="{Binding ElementName=DescriptionBox}" Style="{StaticResource FieldLabel}" />
+        <TextBox x:Name="DescriptionBox" MaxLength="200" />
+
+        <!-- Shown after a successful transfer: the unique reference and system date/time (REQ 9). -->
+        <Border x:Name="ResultPanel" Visibility="Collapsed" Background="#E8F5E9" BorderBrush="#A5D6A7" BorderThickness="1"
+                CornerRadius="4" Padding="12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Margin" Value="0,2,12,2" />
+                    </Style>
+                </Grid.Resources>
+                <TextBlock Grid.ColumnSpan="2" Text="Transfer completed" FontWeight="SemiBold" Foreground="{StaticResource CreditBrush}" />
+                <TextBlock Grid.Row="1" Text="Transfer reference:" />
+                <TextBox x:Name="ReferenceBox" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="0,2" FontWeight="SemiBold" />
+                <TextBlock Grid.Row="2" Text="Date / time:" />
+                <TextBlock x:Name="DateText" Grid.Row="2" Grid.Column="1" />
+                <TextBlock Grid.Row="3" Text="New balance:" />
+                <TextBlock x:Name="NewBalanceText" Grid.Row="3" Grid.Column="1" />
+            </Grid>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button x:Name="TransferButton" Content="Transfer" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Transfer_Click" />
+            <Button x:Name="CloseButton" Content="Cancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

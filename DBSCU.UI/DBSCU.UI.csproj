@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PRESENTATION TIER: WPF desktop application used by DBS Credit Union staff. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>DBSCU.UI</RootNamespace>
+    <AssemblyName>DBSCreditUnion</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Configuration" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DBSCU.Models\DBSCU.Models.csproj" />
+    <ProjectReference Include="..\DBSCU.DataAccess\DBSCU.DataAccess.csproj" />
+    <ProjectReference Include="..\DBSCU.Business\DBSCU.Business.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,137 @@
+<Window x:Class="DBSCU.UI.Views.AccountWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New Account" Width="760" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BackgroundBrush}" Loaded="Window_Loaded">
+
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock x:Name="HeaderText" Text="Open a New Account" Style="{StaticResource TitleText}" />
+            <TextBlock x:Name="SubHeaderText" Style="{StaticResource SubtitleText}" Margin="0,2,0,0"
+                       Text="Fields marked * are required." />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button x:Name="SaveButton" Content="Create Account" IsDefault="True" Style="{StaticResource PrimaryButton}" Click="Save_Click" />
+            <Button Content="Cancel" IsCancel="True" />
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Left column: owner and address ===== -->
+            <StackPanel Grid.Column="0">
+                <GroupBox Header="Account Owner">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Grid.Column="0" Grid.RowSpan="2">
+                            <Label Content="_First Name *" Target="{Binding ElementName=FirstNameBox}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="FirstNameBox" MaxLength="50" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="0" Grid.Column="2" Grid.RowSpan="2">
+                            <Label Content="_Surname *" Target="{Binding ElementName=SurnameBox}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="SurnameBox" MaxLength="50" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.ColumnSpan="3">
+                            <Label Content="_Email *" Target="{Binding ElementName=EmailBox}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="EmailBox" MaxLength="100" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="3" Grid.ColumnSpan="3">
+                            <Label Content="P_hone *" Target="{Binding ElementName=PhoneBox}" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="PhoneBox" MaxLength="20" />
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Postal Address">
+                    <StackPanel>
+                        <Label Content="Address Line _1 *" Target="{Binding ElementName=Address1Box}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="Address1Box" MaxLength="100" />
+                        <Label Content="Address Line _2" Target="{Binding ElementName=Address2Box}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="Address2Box" MaxLength="100" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="_City / Town *" Target="{Binding ElementName=CityBox}" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="CityBox" MaxLength="50" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="Co_unty *" Target="{Binding ElementName=CountyCombo}" Style="{StaticResource FieldLabel}" />
+                                <!-- REQ 6: drop-down list of the counties of Ireland. -->
+                                <ComboBox x:Name="CountyCombo" IsEditable="False" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+
+            <!-- ===== Right column: account details ===== -->
+            <StackPanel Grid.Column="2">
+                <GroupBox Header="Account Details">
+                    <StackPanel>
+                        <Label Content="Account Type *" Style="{StaticResource FieldLabel}" />
+                        <!-- REQ 6: account type is chosen with radio buttons. -->
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="CurrentRadio" Content="Current Account" GroupName="AccountType"
+                                         IsChecked="True" Checked="AccountType_Checked" />
+                            <RadioButton x:Name="SavingsRadio" Content="Savings Account" GroupName="AccountType"
+                                         Checked="AccountType_Checked" />
+                        </StackPanel>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Label Content="Account Number" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="AccountNumberBox" IsReadOnly="True"
+                                         ToolTip="A unique 8 digit account number is generated automatically." />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Label Content="Sort Code" Style="{StaticResource FieldLabel}" />
+                                <!-- REQ 6: read-only, default from App.config. -->
+                                <TextBox x:Name="SortCodeBox" IsReadOnly="True"
+                                         ToolTip="The sort code is set in the application configuration file." />
+                            </StackPanel>
+                        </Grid>
+
+                        <Label Content="_Initial Balance (€) *" Target="{Binding ElementName=InitialBalanceBox}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="InitialBalanceBox" Text="0.00" />
+
+                        <StackPanel x:Name="CurrentBalancePanel" Visibility="Collapsed">
+                            <Label Content="Current Balance (€)" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="CurrentBalanceBox" IsReadOnly="True" />
+                        </StackPanel>
+
+                        <Label x:Name="OverdraftLabel" Content="_Overdraft Limit (€)" Target="{Binding ElementName=OverdraftBox}" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="OverdraftBox" Text="0.00" />
+                        <TextBlock x:Name="OverdraftHint" Style="{StaticResource SubtitleText}" TextWrapping="Wrap"
+                                   Text="Current accounts only. A savings account does not have an overdraft." />
+                    </StackPanel>
+                </GroupBox>
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

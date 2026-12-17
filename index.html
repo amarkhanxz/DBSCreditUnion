@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBS Credit Union – Staff Banking System</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#e3e6ec; --accent:#1f5fbf; --bg:#f7f8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 24px; }
+  header .wrap { padding-top:40px; padding-bottom:32px; }
+  h1 { margin:0 0 6px; font-size:2rem; line-height:1.2; }
+  h2 { font-size:1.35rem; margin:48px 0 16px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+  .tags span { font-size:.85rem; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:var(--bg); }
+  .btns a { display:inline-block; margin-right:10px; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:600; }
+  .primary { background:var(--accent); color:#fff; }
+  .secondary { border:1px solid var(--line); color:var(--ink); background:#fff; }
+  video { width:100%; border-radius:8px; background:#000; box-shadow:0 4px 18px rgba(0,0,0,.12); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:20px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  figure a { display:block; }
+  figure img { width:100%; display:block; border-bottom:1px solid var(--line); }
+  figcaption { padding:10px 14px; font-size:.92rem; color:var(--muted); }
+  figcaption b { color:var(--ink); }
+  ul.feat { padding-left:20px; }
+  ul.feat li { margin:4px 0; }
+  table { border-collapse:collapse; width:100%; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th,td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); font-size:.95rem; vertical-align:top; }
+  th { background:var(--bg); }
+  code { background:#eef1f5; padding:1px 6px; border-radius:4px; font-size:.9em; }
+  footer { margin:56px 0 40px; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>DBS Credit Union – Staff Banking System</h1>
+    <p class="sub">A desktop banking application for credit union staff: manage customer accounts, lodgements, withdrawals and transfers, with a full audit trail.</p>
+    <div class="tags"><span>C#</span><span>WPF · .NET Framework 4.8</span><span>SQL Server</span><span>Three-tier architecture</span><span>MSTest · 97 tests</span></div>
+    <div class="btns">
+      <a class="primary" href="#demo">Watch the demo</a>
+      <a class="secondary" href="https://github.com/amarkhanxz/DBSCreditUnion">View source on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 id="demo">Demo video</h2>
+  <video controls preload="metadata" src="media/demo.mp4">
+    Your browser can't play this video. <a href="media/demo.mp4">Download it</a> instead.
+  </video>
+
+  <h2>Screenshots</h2>
+  <div class="grid">
+    <figure><a href="Docs/screenshots/1_login.png"><img src="Docs/screenshots/1_login.png" alt="Login screen" loading="lazy"></a><figcaption><b>Login.</b> Staff sign in. Passwords are masked and stored as salted SHA-256 hashes.</figcaption></figure>
+    <figure><a href="Docs/screenshots/3_accounts.png"><img src="Docs/screenshots/3_accounts.png" alt="Accounts grid" loading="lazy"></a><figcaption><b>Accounts.</b> Every customer account in a searchable grid.</figcaption></figure>
+    <figure><a href="Docs/screenshots/4_NewAccount.png"><img src="Docs/screenshots/4_NewAccount.png" alt="New account form" loading="lazy"></a><figcaption><b>New account.</b> Current or savings account, with validation and a generated 8-digit account number.</figcaption></figure>
+    <figure><a href="Docs/screenshots/4_EditAccount.png"><img src="Docs/screenshots/4_EditAccount.png" alt="Edit account form" loading="lazy"></a><figcaption><b>Edit account.</b> Contact details are editable; balance, type and account numbers are read-only.</figcaption></figure>
+    <figure><a href="Docs/screenshots/4_Deposit.png"><img src="Docs/screenshots/4_Deposit.png" alt="Deposit window" loading="lazy"></a><figcaption><b>Lodge / withdraw.</b> A withdrawal can't exceed the balance plus the overdraft limit.</figcaption></figure>
+    <figure><a href="Docs/screenshots/4_Transfer.png"><img src="Docs/screenshots/4_Transfer.png" alt="Transfer window" loading="lazy"></a><figcaption><b>Transfer.</b> To another DBS CU account or to another bank, with a unique reference.</figcaption></figure>
+    <figure><a href="Docs/screenshots/4_Transactions.png"><img src="Docs/screenshots/4_Transactions.png" alt="Transactions history" loading="lazy"></a><figcaption><b>Transactions.</b> A full audit trail showing the balance after each transaction.</figcaption></figure>
+  </div>
+
+  <h2>Features</h2>
+  <ul class="feat">
+    <li>Staff login with salted, hashed passwords; the menus change after login and logout</li>
+    <li>Create, edit, search and list current and savings accounts (savings accounts can't have an overdraft)</li>
+    <li>Lodgements, withdrawals, and internal or external transfers, enforced in C# and again in SQL transactions</li>
+    <li>Every transaction is audited; accounts can be exported to XML with <code>XmlSerializer</code></li>
+    <li>Inheritance and polymorphism: <code>Account</code> → <code>CurrentAccount</code> / <code>SavingsAccount</code></li>
+    <li>97 unit and integration tests across the Models, Business, Data and Presentation tiers</li>
+  </ul>
+
+  <h2>Architecture</h2>
+  <table>
+    <tr><th>Tier</th><th>Project</th><th>Responsibility</th></tr>
+    <tr><td>Presentation</td><td><code>DBSCU.UI</code></td><td>WPF windows and helpers. Calls only the Business tier.</td></tr>
+    <tr><td>Business</td><td><code>DBSCU.Business</code></td><td>Services, validation, authentication, XML export</td></tr>
+    <tr><td>Data</td><td><code>DBSCU.DataAccess</code></td><td>ADO.NET repositories behind interfaces, calling stored procedures</td></tr>
+    <tr><td>Shared</td><td><code>DBSCU.Models</code></td><td>Entity classes shared by every tier</td></tr>
+  </table>
+
+  <h2>Run it yourself</h2>
+  <p>This is a Windows desktop application, so it doesn't run in the browser. To try it, you need Windows, Visual Studio 2022 and SQL Server Express or LocalDB. Then:</p>
+  <ol>
+    <li>Clone the repository and run <code>Database\SetupDatabase.bat .\SQLEXPRESS sample</code></li>
+    <li>Open <code>DBSCreditUnion.sln</code>, set <b>DBSCU.UI</b> as the start-up project and press <b>F5</b></li>
+    <li>Log in with <code>admin</code> / <code>Admin@123</code></li>
+  </ol>
+  <p>The full setup steps are in the <a href="https://github.com/amarkhanxz/DBSCreditUnion#readme">README</a>, and the technical documentation is in <a href="Docs/Technical_Documentation.pdf">Technical_Documentation.pdf</a>.</p>
+
+  <footer>B7IS111 Object Oriented Programming – CA2</footer>
+</main>
+</body>
+</html>

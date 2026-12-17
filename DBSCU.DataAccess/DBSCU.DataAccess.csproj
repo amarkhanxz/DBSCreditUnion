@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- DATA TIER: all communication with MS SQL Server via ADO.NET and stored procedures. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>DBSCU.DataAccess</RootNamespace>
+    <AssemblyName>DBSCU.DataAccess</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DBSCU.Models\DBSCU.Models.csproj" />
+  </ItemGroup>
+
+</Project>

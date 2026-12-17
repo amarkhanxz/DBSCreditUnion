@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DBS Credit Union – Technical Documentation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; color: #222; line-height: 1.45; }
+  h1 { color: #1F3B73; font-size: 22pt; margin: 0 0 4px; }
+  h2 { color: #1F3B73; font-size: 15pt; border-bottom: 2px solid #1F3B73; padding-bottom: 3px; margin-top: 26px; page-break-after: avoid; }
+  h3 { color: #1F3B73; font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #c9d1de; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #1F3B73; color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f5f7fb; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #eef1f6; padding: 0 3px; border-radius: 2px; }
+  .cover { page-break-after: always; padding-top: 50px; }
+  .cover table td:first-child { width: 34%; font-weight: 600; background: #eef1f6; }
+  .subtitle { font-size: 14pt; color: #555; margin-bottom: 40px; }
+  .fill { color: #b00020; font-style: italic; }
+  .declaration { border: 1px solid #999; padding: 10px 12px; font-style: italic; margin-top: 30px; font-size: 9.5pt; }
+  .tiers { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 14px; }
+  .tier { border: 2px solid #1F3B73; border-radius: 6px; padding: 8px 12px; background: #f3f6fb; }
+  .tier b { color: #1F3B73; }
+  .arrow { text-align: center; color: #1F3B73; font-weight: bold; }
+  figure { margin: 10px 0 18px; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #c9d1de; }
+  figure.small img { max-width: 62%; }
+  figcaption { font-size: 9pt; color: #555; margin-top: 4px; }
+  .pagebreak { page-break-before: always; }
+  ul { margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER SHEET ============================ -->
+<div class="cover">
+  <h1>DBS Credit Union – Staff Banking System</h1>
+  <div class="subtitle">Technical Documentation · B7IS111 Object Oriented Programming · CA 2 (Repeat)</div>
+
+  <table>
+    <tr><td>Student Name</td><td>Amar Akram</td></tr>
+    <tr><td>Student Number</td><td>20033865</td></tr>
+    <tr><td>Programme</td><td>BSc (Hons) in Computing</td></tr>
+    <tr><td>Module Title / Code</td><td>Object Oriented Programming – B7IS111</td></tr>
+    <tr><td>Module Lecturer</td><td>Suman Gurbani</td></tr>
+    <tr><td>Assessment</td><td>Assessment 2 – Project (Individual), 50%</td></tr>
+    <tr><td>Submission Date</td><td>18/12/2026</td></tr>
+    <tr><td>Technologies</td><td>C# 7.3, WPF, .NET Framework 4.8, MS SQL Server, ADO.NET, MSTest</td></tr>
+  </table>
+
+  <div class="declaration">
+    By ticking this box I am confirming that this assignment/exam is all my own work. Any sources used have been referenced.
+    I have read the College rules regarding plagiarism in the QAH Part B Section 3 and understand that penalties will be applied
+    accordingly if work is found not to be my own. All work uploaded is submitted via Ouriginal, whereby a text-matching report
+    will show any similarities with other texts.
+  </div>
+</div>
+
+<!-- ============================ 1. OVERVIEW ============================ -->
+<h2>1. Overview</h2>
+<p>
+DBS Credit Union (DBS CU) needs an internal desktop application that its staff can use for basic banking tasks.
+This prototype lets a member of staff log in securely, view every account in a grid, open and edit accounts,
+lodge and withdraw funds, transfer funds internally or to other banks, view a full transaction audit, and export
+any account to XML. It is a C# WPF application on .NET Framework 4.8, built in three tiers over a Microsoft SQL Server database.
+</p>
+
+<h2>2. Architecture</h2>
+<p>The solution <code>DBSCreditUnion.sln</code> contains five projects. Each tier only talks to the tier directly below it.
+Entity classes live in a shared <code>Models</code> project so that every tier can use them.</p>
+
+<div class="tiers">
+  <div class="tier"><b>Presentation tier – DBSCU.UI</b> (WPF, <code>DBSCreditUnion.exe</code>)<br>
+    MainWindow (menu, login, accounts grid), AccountWindow, FundsWindow, TransferWindow, TransactionsWindow;
+    helpers: AppServices (composition root), InputParser, UserSession, UiHelper, AppConfig.</div>
+  <div class="arrow">▼ calls</div>
+  <div class="tier"><b>Business tier – DBSCU.Business</b><br>
+    AuthenticationService, AccountService, TransactionService, AccountValidator, PasswordHasher,
+    AccountXmlSerializer, Counties, ValidationException, BusinessRuleException.</div>
+  <div class="arrow">▼ calls (through interfaces)</div>
+  <div class="tier"><b>Data tier – DBSCU.DataAccess</b><br>
+    IUserRepository / IAccountRepository / ITransactionRepository with SQL Server implementations built on ADO.NET
+    (<code>SqlDatabase</code> helper). Every call runs a stored procedure.</div>
+  <div class="arrow">▼ stored procedures</div>
+  <div class="tier"><b>MS SQL Server – DBSCreditUnion database</b><br>
+    Tables Users, Accounts, Transactions; sequence TransferReferenceSeq; 11 stored procedures.</div>
+</div>
+
+<h3>2.1 Object-oriented design</h3>
+<ul>
+  <li><b>Inheritance and polymorphism:</b> <code>Account</code> is abstract. <code>CurrentAccount</code> and <code>SavingsAccount</code> override
+      <code>AccountType</code>, <code>OverdraftLimit</code> and <code>CanTransferExternally</code>. A savings account's overdraft is always 0, and setting
+      any other value throws an exception. Shared rules such as <code>AvailableFunds</code> (balance + overdraft) and <code>CanWithdraw()</code> live in the base class.</li>
+  <li><b>Factory pattern:</b> <code>AccountFactory</code> creates the correct subclass from an <code>AccountType</code> or from the type text stored in the database.</li>
+  <li><b>Encapsulation:</b> the overdraft setters guard their own values. Services expose only intent-based methods such as
+      <code>OpenAccount</code>, <code>Deposit</code> and <code>Transfer</code>.</li>
+  <li><b>Abstraction / dependency inversion:</b> the services depend on repository <i>interfaces</i>, which are passed in through their constructors.
+      The application supplies the SQL implementations, and the unit tests supply in-memory fakes.</li>
+  <li><b>Custom exceptions:</b> <code>ValidationException</code> holds a list of input errors. <code>BusinessRuleException</code> covers banking rules.
+      <code>DataAccessException</code> wraps SQL errors and marks which messages come from stored-procedure rules.</li>
+</ul>
+
+<h2>3. Database design</h2>
+<p>All SQL is in the <code>Database</code> folder. Scripts 01–04 build the database, and 05 adds optional demo data.
+<code>SetupDatabase.bat</code> runs them in order.</p>
+
+<h3>3.1 Tables</h3>
+<table>
+  <tr><th>Table</th><th>Key columns</th><th>Constraints / notes</th></tr>
+  <tr><td>Users</td><td>UserId (PK), Username (unique), FullName, PasswordHash VARBINARY(32), Salt, IsActive</td>
+      <td>Passwords are stored only as a salted SHA-256 hash.</td></tr>
+  <tr><td>Accounts</td><td>AccountId (PK), AccountNumber, SortCode, AccountType, FirstName, Surname, Email, Phone, AddressLine1/2,
+      City, County, InitialBalance, Balance, OverdraftLimit, DateCreated</td>
+      <td>UNIQUE(SortCode, AccountNumber); account number 8 digits; sort code 6 digits; type ∈ {Current, Savings};
+      savings ⇒ overdraft = 0; <code>Balance ≥ −OverdraftLimit</code>; money as DECIMAL(18,2).</td></tr>
+  <tr><td>Transactions</td><td>TransactionId (PK), AccountId (FK), TransactionType, Amount, BalanceAfter, Description,
+      TransferReference, CounterpartySortCode, CounterpartyAccountNumber, TransactionDate</td>
+      <td>Amount &gt; 0; type ∈ {Opening Deposit, Deposit, Withdrawal, Transfer In, Transfer Out}; indexed by account and by reference.</td></tr>
+  <tr><td>TransferReferenceSeq</td><td>SEQUENCE (BIGINT, starts 50000001)</td><td>Gives every transfer a unique reference number.</td></tr>
+</table>
+
+<h3>3.2 Stored procedures</h3>
+<table>
+  <tr><th>Procedure</th><th>Purpose</th></tr>
+  <tr><td>usp_GetUserByUsername</td><td>Login lookup (returns salt + hash).</td></tr>
+  <tr><td>usp_GetAllAccounts / usp_GetAccountById / usp_GetAccountByNumber / usp_AccountNumberExists</td><td>Account retrieval.</td></tr>
+  <tr><td>usp_InsertAccount</td><td>Inserts the account and, if there is an initial deposit, an “Opening Deposit” audit record, in one transaction.</td></tr>
+  <tr><td>usp_UpdateAccount</td><td>Updates only the editable fields (contact, address, overdraft).</td></tr>
+  <tr><td>usp_Deposit / usp_Withdraw</td><td>Change the balance and write the audit record atomically. Withdraw enforces balance + overdraft.</td></tr>
+  <tr><td>usp_Transfer</td><td>Locks the rows, re-checks all transfer rules, debits the source, credits an internal destination,
+      writes audit records for both sides with the same reference, and returns the reference and date/time.</td></tr>
+  <tr><td>usp_GetTransactionsByAccount</td><td>Audit trail, newest first.</td></tr>
+</table>
+<p>Rules are checked twice: in the Business tier, to give the user a clear message, and again inside each stored procedure
+(<code>THROW 5xxxx</code> with <code>UPDLOCK</code> and <code>XACT_ABORT</code>), so that data stays consistent even if two staff members act at the same time.</p>
+
+<!-- ============================ 4. TRACEABILITY ============================ -->
+<h2 class="pagebreak">4. Requirements traceability</h2>
+<table>
+  <tr><th style="width:9%">Req.</th><th style="width:38%">Requirement</th><th>Implementation</th></tr>
+  <tr><td>REQ 1</td><td>.NET Framework desktop app, MSSQL back end, three tiers</td>
+      <td>WPF on .NET Framework 4.8 with separate UI, Business and DataAccess projects over SQL Server (section 2).</td></tr>
+  <tr><td>REQ 2</td><td>Login screen at launch; menu <i>File → Login, Exit</i></td>
+      <td><code>MainWindow</code> shows the login card on start-up. <code>ApplySessionState()</code> shows only File ▸ Login / Exit while logged out.</td></tr>
+  <tr><td>REQ 3</td><td>Staff login; password masked with *; message on wrong credentials</td>
+      <td><code>PasswordBox PasswordChar="*"</code>. <code>AuthenticationService.Login</code> verifies a salted SHA-256 hash.
+      Wrong credentials show “Incorrect username and/or password” inline and in a message box.</td></tr>
+  <tr><td>REQ 4</td><td>After login: <i>File → Log Out, Exit; Account → New, Edit, Deposit, Withdraw, Transfer, View Transactions</i></td>
+      <td>Menu items switch when the <code>UserSession.Changed</code> event fires. The Account menu has the six items listed in the brief, plus
+      <i>Export Account to XML</i> for REQ 11.</td></tr>
+  <tr><td>REQ 5</td><td>Grid of existing accounts; empty if none</td>
+      <td><code>AccountsGrid</code> DataGrid filled by <code>AccountService.GetAllAccounts()</code>. It shows no rows when there are no accounts, with a hint underneath.
+      Includes a search filter, a total of balances and a refresh button.</td></tr>
+  <tr><td>REQ 6</td><td>New account: all listed fields; county drop-down; type radio buttons; 8-digit number;
+      read-only sort code 101010 from config; initial balance; overdraft (current only, default 0); grid refreshes</td>
+      <td><code>AccountWindow</code> (new mode). County <code>ComboBox</code> of the 32 counties; Current/Savings <code>RadioButton</code>s;
+      a unique 8-digit number is generated; the sort code is read from <code>App.config</code> (<code>DefaultSortCode</code>) and is read-only;
+      the overdraft is disabled and forced to 0 for savings. The grid reloads and selects the new account.</td></tr>
+  <tr><td>REQ 7</td><td>Edit account; first name, surname, initial balance, type, number and sort code read-only; others pre-populated; grid refreshes</td>
+      <td><code>AccountWindow</code> (edit mode) makes those fields read-only and pre-fills everything else.
+      <code>usp_UpdateAccount</code> has no parameters for the read-only fields, so they cannot be changed even by mistake.</td></tr>
+  <tr><td>REQ 8</td><td>Lodge / withdraw screen; grid shows new balance</td>
+      <td><code>FundsWindow</code> (Deposit / Withdraw mode) shows the balance, overdraft and available funds.
+      <code>TransactionService.Deposit/Withdraw</code> validate the amount (&gt; 0, 2 dp) and the limit. The grid reloads afterwards.</td></tr>
+  <tr><td>REQ 9</td><td>Transfers: current ⇒ internal or external; savings ⇒ internal only; capture destination sort code and account,
+      amount (&gt; 0, ≤ balance + overdraft), unique reference, system date/time; debit source, credit internal destination only</td>
+      <td><code>TransferWindow</code> + <code>TransactionService.Transfer</code> + <code>usp_Transfer</code>. The reference comes from a SQL
+      SEQUENCE and the date/time is <code>SYSDATETIME()</code>; both are shown after the transfer. The internal destination's account holder
+      name is looked up for confirmation.</td></tr>
+  <tr><td>REQ 10</td><td>Audit record for every lodgement, withdrawal and transfer against all applicable accounts</td>
+      <td><code>Transactions</code> table, written inside the same database transaction as the balance change (both sides for internal transfers),
+      viewable in <code>TransactionsWindow</code>.</td></tr>
+  <tr><td>REQ 11</td><td>Serialise a specific account to XML</td>
+      <td><code>AccountXmlSerializer</code> uses <code>XmlSerializer</code> with <code>[XmlInclude]</code> for polymorphism.
+      Available from Account ▸ Export Account to XML, the toolbar and the grid's right-click menu.</td></tr>
+  <tr><td>REQ 12</td><td>Test suite covering all tiers</td>
+      <td><code>DBSCU.Tests</code>: 97 MSTest tests across the Models, Business, Data and Presentation tiers (section 7).</td></tr>
+</table>
+
+<h3>4.1 Assumptions and design decisions</h3>
+<ul>
+  <li><b>Account numbers</b> are generated automatically (random, unique, 8 digits) and shown read-only, so staff cannot type a duplicate or invalid number.</li>
+  <li><b>Destination account number</b>: REQ 9 lists “Int (6 digits)”, which looks like a mix-up with the sort code. Account numbers in this system
+      (REQ 6) and in Irish banks are 8 digits, so the destination account number is validated as 8 digits and the destination sort code as 6 digits.</li>
+  <li><b>Internal vs external</b>: a destination with the bank's own sort code (101010) is internal and must exist in DBS CU. Any other sort code is external.</li>
+  <li><b>Counties</b>: all 32 counties of the island of Ireland are listed.</li>
+  <li><b>Overdraft editing</b>: the overdraft is not on REQ 7's read-only list, so it can be edited for current accounts. It cannot be set below the amount the account is currently overdrawn.</li>
+  <li><b>Initial balance</b> may be €0.00. When it is above zero it is recorded as an “Opening Deposit” transaction.</li>
+  <li><b>Currency</b>: the application uses the en-IE culture, so amounts are shown in euro.</li>
+</ul>
+
+<!-- ============================ 5. SCREENS ============================ -->
+<h2 class="pagebreak">5. User interface</h2>
+<figure><img src="screenshots/1_login.png"><figcaption>Figure 1 – Login screen on launch. The menu shows only File ▸ Login / Exit, and the password is masked (REQ 2, REQ 3).</figcaption></figure>
+<figure><img src="screenshots/3_accounts.png"><figcaption>Figure 2 – After login: File and Account menus, toolbar, search and the accounts grid (REQ 4, REQ 5).</figcaption></figure>
+<figure class="small"><img src="screenshots/4_NewAccount.png"><figcaption>Figure 3 – New Account: county drop-down, type radio buttons, generated account number, read-only sort code (REQ 6).</figcaption></figure>
+<figure class="small"><img src="screenshots/4_EditAccount.png"><figcaption>Figure 4 – Edit Account: read-only fields greyed out, other fields pre-populated (REQ 7).</figcaption></figure>
+<figure class="small"><img src="screenshots/4_Deposit.png"><figcaption>Figure 5 – Deposit Funds. Withdraw Funds uses the same screen in withdraw mode (REQ 8).</figcaption></figure>
+<figure class="small"><img src="screenshots/4_Transfer.png"><figcaption>Figure 6 – Transfer Funds, internal or external. The reference and date/time appear after completion (REQ 9).</figcaption></figure>
+<figure><img src="screenshots/4_Transactions.png"><figcaption>Figure 7 – Transaction audit for an account (REQ 10).</figcaption></figure>
+
+<!-- ============================ 6. RULES ============================ -->
+<h2>6. Validation and business rules</h2>
+<table>
+  <tr><th>Field / operation</th><th>Rule</th></tr>
+  <tr><td>First name, surname</td><td>Required, up to 50 characters, letters / spaces / apostrophes / hyphens (e.g. O'Brien).</td></tr>
+  <tr><td>Email</td><td>Required, valid email format, up to 100 characters.</td></tr>
+  <tr><td>Phone</td><td>Required, 7+ digits; digits, spaces, +, – and brackets allowed.</td></tr>
+  <tr><td>Address line 1, city</td><td>Required. Address line 2 is optional.</td></tr>
+  <tr><td>County</td><td>Must be one of the 32 counties in the drop-down.</td></tr>
+  <tr><td>Initial balance, overdraft</td><td>Not negative, at most 2 decimal places. Overdraft only for current accounts.</td></tr>
+  <tr><td>Deposit / withdraw / transfer amount</td><td>Greater than 0, at most 2 decimal places. Withdrawals and transfers ≤ balance + overdraft.</td></tr>
+  <tr><td>Transfer destination</td><td>Sort code 6 digits, account number 8 digits; not the same as the source; an internal destination must exist;
+      savings accounts cannot transfer externally.</td></tr>
+  <tr><td>Login</td><td>The same message is shown for an unknown user and a wrong password, so it does not reveal which usernames exist. Inactive users cannot log in.
+      Hashes are compared in constant time.</td></tr>
+</table>
+
+<!-- ============================ 7. TESTING ============================ -->
+<h2>7. Testing (REQ 12)</h2>
+<p>The <code>DBSCU.Tests</code> project uses MSTest. Business tier tests use in-memory fake repositories (<code>Fakes/InMemoryRepositories.cs</code>),
+so they run without a database. Data tier tests are integration tests against the real SQL Server database and stored procedures; they create
+their own accounts and delete them in <code>ClassCleanup</code>.</p>
+<table>
+  <tr><th>Tier</th><th>Test class</th><th>Tests</th><th>What is covered</th></tr>
+  <tr><td>Models</td><td>AccountModelTests</td><td>12</td><td>Available funds, CanWithdraw, overdraft rules per subclass, factory, formatting, transaction direction.</td></tr>
+  <tr><td rowspan="6">Business</td><td>AccountValidatorTests</td><td>11</td><td>Every field rule, edit-mode read-only handling, amount validation, counties.</td></tr>
+  <tr><td>AccountServiceTests</td><td>12</td><td>Opening accounts, unique number generation, default sort code, duplicate check, edit rules.</td></tr>
+  <tr><td>TransactionServiceTests</td><td>17</td><td>Deposits, withdrawals into and beyond the overdraft, internal and external transfers, savings restriction, limits, audit, unique references.</td></tr>
+  <tr><td>AuthenticationServiceTests</td><td>5</td><td>Correct, wrong, blank, unknown and inactive logins.</td></tr>
+  <tr><td>PasswordHasherTests</td><td>4</td><td>Hash length, salt, verification, salt generation.</td></tr>
+  <tr><td>AccountXmlSerializerTests</td><td>5</td><td>XML content, polymorphic round trip, saving to file.</td></tr>
+  <tr><td>Data</td><td>DataTierIntegrationTests</td><td>14</td><td>Insert/read/update, opening deposit audit, duplicate rejection, SP-enforced limits, internal and external transfers,
+      savings restriction in SQL, seeded login (proves the C# hash matches SQL HASHBYTES), end-to-end through the services.</td></tr>
+  <tr><td rowspan="3">Presentation</td><td>InputParserTests</td><td>11</td><td>Money and digit parsing (e.g. “€1,250.50”, “10-10-10”).</td></tr>
+  <tr><td>AppConfigTests</td><td>4</td><td>Sort code read from configuration, default, invalid value.</td></tr>
+  <tr><td>UserSessionTests</td><td>2</td><td>Login/logout state and the change event that drives the menu context.</td></tr>
+  <tr><td colspan="2"><b>Total</b></td><td><b>97</b></td><td><b>All passed</b> (<code>dotnet test</code>: Failed 0, Passed 97).</td></tr>
+</table>
+<p>The application was also run end to end. Logging in, the menu change, the grid, and every dialog were checked, and the screenshots in section 5 were taken from that run.</p>
+
+<!-- ============================ 8. SETUP ============================ -->
+<h2>8. Installation and running</h2>
+<ol>
+  <li>Install SQL Server (Express is enough) and Visual Studio 2022 with the “.NET desktop development” workload.</li>
+  <li>Create the database: run <code>Database\SetupDatabase.bat .\SQLEXPRESS sample</code>, or run scripts 01–05 in SSMS in order.</li>
+  <li>If the server is not <code>.\SQLEXPRESS</code>, edit the connection string in <code>DBSCU.UI\App.config</code> and <code>DBSCU.Tests\App.config</code>.</li>
+  <li>Open <code>DBSCreditUnion.sln</code>, set <b>DBSCU.UI</b> as the start-up project, and press F5.</li>
+  <li>Log in with <code>admin</code> / <code>Admin@123</code> (or <code>staff</code> / <code>Staff@123</code>).</li>
+  <li>Run the tests with Test ▸ Run All Tests.</li>
+</ol>
+
+</body>
+</html>
